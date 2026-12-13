@@ -997,6 +997,7 @@
         <img
           src="https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=1000&q=80"
           alt="Saffron threads and natural spices"
+          onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=900&q=80';"
         />
         <div class="hero-caption">
           <span><strong>Zafraan</strong> Online Storefront</span>
@@ -1151,6 +1152,9 @@
   <div class="toast" id="toast"></div>
 
   <script>
+    const FALLBACK_IMAGE = "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=900&q=80";
+
+    // Tip: Whenever you replace `image` URLs, use direct image links (such as .jpg/.png or CDN image URLs), not webpage links.
     const PRODUCTS = [
       {
         id: "walnut-giri",
@@ -1160,7 +1164,7 @@
         unit: "per Kg",
         badge: "Dry Fruits",
         description: "Crisp, flavorful walnut kernels ideal for daily snacking, baking, and wholesome nutrition.",
-        image: "https://pixabay.com/photos/cookies-walnuts-cinnamon-sticks-2991174"
+        image: "https://images.unsplash.com/photo-1563412851398-406b42009a58?auto=format&fit=crop&w=900&q=80"
       },
       {
         id: "almonds-giri",
@@ -1180,7 +1184,7 @@
         unit: "per 10 gram",
         badge: "10g Pack",
         description: "Pure traditional Sheelajit measured per 10 grams for daily wellness routines.",
-        image: "https://www.tradeindia.com/products/kashmiri-pure-shilajit-c8874194.html"
+        image: "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=900&q=80"
       },
       {
         id: "saffron",
@@ -1190,7 +1194,7 @@
         unit: "per gram",
         badge: "Per Gram",
         description: "Aromatic crimson saffron threads priced per gram for culinary dishes, milk, and special occasions.",
-        image: "https://www.pexels.com/photo/saffron-flower-at-sunset-in-pampore-29469922/"
+        image: "https://images.unsplash.com/photo-1615485290382-441e4d049cb5?auto=format&fit=crop&w=900&q=80"
       },
       {
         id: "pure-honey",
@@ -1200,7 +1204,7 @@
         unit: "per Kg",
         badge: "100% Pure",
         description: "100% pure honey, 0% processing, with no sugar, pesticides, or anything else added.",
-        image: "https://www.canva.com/photos/MAGju7FKwrc/?utm_source=pixabay&utm_medium=affiliate&utm_campaign=sponsored_image&utm_content=list_topbanner_media&utm_term=pure+honey+honey+bee"
+        image: "https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=900&q=80"
       }
     ];
 
@@ -1264,6 +1268,12 @@
       }, 2400);
     }
 
+    function handleImgError(imgEl) {
+      if (imgEl.dataset.fallbackApplied) return;
+      imgEl.dataset.fallbackApplied = "true";
+      imgEl.src = FALLBACK_IMAGE;
+    }
+
     function renderProducts() {
       const list = state.filter === "all"
         ? PRODUCTS
@@ -1274,7 +1284,7 @@
         return `
           <article class="product-card">
             <div class="product-img-wrap">
-              <img src="${product.image}" alt="${product.name}" loading="lazy" />
+              <img src="${product.image}" alt="${product.name}" loading="lazy" onerror="handleImgError(this)" />
               <span class="product-badge">${product.badge}</span>
             </div>
             <div class="product-body">
@@ -1286,7 +1296,7 @@
               </div>
               <div class="card-controls">
                 <div class="qty-box">
-                  <button type="button" onclick="changeCardQty('${product.id}', -1)" aria-label="Decrease quantity">−</button>
+                  <button type="button" onclick="changeCardQty('${product.id}', -1)" aria-label="Decrease quantity">&minus;</button>
                   <span>${qty}</span>
                   <button type="button" onclick="changeCardQty('${product.id}', 1)" aria-label="Increase quantity">+</button>
                 </div>
@@ -1326,7 +1336,7 @@
       state.cardQuantities[id] = 1;
       renderProducts();
       renderCart();
-      showToast(`Added ${qtyToAdd} × ${product.name} to cart`);
+      showToast(`Added ${qtyToAdd} x ${product.name} to cart`);
     };
 
     window.updateCartQty = function(id, delta) {
@@ -1358,12 +1368,12 @@
 
       cartItemsEl.innerHTML = state.cart.map(item => `
         <div class="cart-item">
-          <img src="${item.image}" alt="${item.name}" />
+          <img src="${item.image}" alt="${item.name}" onerror="handleImgError(this)" />
           <div>
             <div class="cart-item-title">${item.name}</div>
             <div class="cart-item-sub">${formatINR(item.price)} ${item.unit}</div>
             <div class="cart-item-actions">
-              <button type="button" class="mini-btn" onclick="updateCartQty('${item.id}', -1)">−</button>
+              <button type="button" class="mini-btn" onclick="updateCartQty('${item.id}', -1)">&minus;</button>
               <span style="font-size:0.85rem;font-weight:600;">${item.qty}</span>
               <button type="button" class="mini-btn" onclick="updateCartQty('${item.id}', 1)">+</button>
               <button type="button" class="remove-btn" onclick="removeCartItem('${item.id}')">Remove</button>
@@ -1390,7 +1400,7 @@
       if (state.cart.length === 0) {
         modalCartSummary.innerHTML = "<strong>Selected Items:</strong> None in cart yet. You can still call or message <strong>9419014452</strong> to order any Zafraan item.";
       } else {
-        const lines = state.cart.map(i => `• ${i.name} (${i.qty} × ${formatINR(i.price)} ${i.unit}) = <strong>${formatINR(i.qty * i.price)}</strong>`).join("<br/>");
+        const lines = state.cart.map(i => `&bull; ${i.name} (${i.qty} x ${formatINR(i.price)} ${i.unit}) = <strong>${formatINR(i.qty * i.price)}</strong>`).join("<br/>");
         const grandTotal = state.cart.reduce((sum, i) => sum + i.qty * i.price, 0);
         modalCartSummary.innerHTML = `<strong>Your Cart Summary:</strong><br/>${lines}<br/><br/><strong>Estimated Total: ${formatINR(grandTotal)}</strong>`;
       }
